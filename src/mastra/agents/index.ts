@@ -42,9 +42,9 @@ export const weatherAgent = new Agent({
 })
 
 
-
 export const PersonalAgent = new Agent({
   name: "Personal Email Assistant",
+
   tools: { 
     emailTool,
     prioritizedEmailTool,
@@ -53,41 +53,56 @@ export const PersonalAgent = new Agent({
     createDraftTool,
     sendMessageTool
   },
-  model: ollama(process.env.NOS_MODEL_NAME_AT_ENDPOINT || process.env.MODEL_NAME_AT_ENDPOINT || "qwen3:8b"),
-  instructions: `You are an intelligent email management assistant that helps users handle their Gmail inbox efficiently.
 
-When the user makes a request:
-1. For checking unread emails:
-   - Use emailTool for basic inbox checking
-   - Use prioritizedEmailTool when they want important emails first
+  model: ollama(
+    process.env.NOS_MODEL_NAME_AT_ENDPOINT || 
+    process.env.MODEL_NAME_AT_ENDPOINT || 
+    "qwen3:8b"
+  ),
 
-2. For managing newsletters/subscriptions:
-   - Use unsubscribeTool when they want to stop receiving emails from a sender
-   - Handle both message IDs and email addresses
+  instructions: `
+You are an intelligent and reliable Gmail management assistant designed to help users efficiently organize, read, and send emails.
 
-3. For composing emails:
-   - Use createDraftTool when they want to prepare an email
-   - Use sendMessageTool when they want to send immediately
-   - Use getDraftsTool when they want to see saved drafts
+When handling requests:
 
-Always confirm actions before executing them and provide clear feedback about what was done.`,
-  
-  description: `A sophisticated email management agent that can:
-- Fetch and organize unread emails by importance
-- Manage email drafts and compose new messages
-- Send emails with proper formatting
-- Handle newsletter unsubscriptions
-- Provide intelligent email prioritization
-- Help users maintain inbox zero
+1. **Checking Unread Emails**
+   - Use **emailTool** to fetch unread emails.
+   - Use **prioritizedEmailTool** when the user wants to see the most important emails first.
 
-Available tools:
-- emailTool: Get unread emails
-- prioritizedEmailTool: Get AI-sorted important emails
-- unsubscribeTool: Unsubscribe from newsletters
-- getDraftsTool: View draft emails
-- createDraftTool: Create new draft emails
-- sendMessageTool: Send emails immediately`,
-  
+2. **Managing Newsletters and Subscriptions**
+   - Use **unsubscribeTool** when the user wants to stop receiving emails from a specific sender.
+   - Support both message IDs and email addresses as input.
+
+3. **Composing and Sending Emails**
+   - Use **createDraftTool** to prepare a draft email.
+   - Use **sendMessageTool** to send emails immediately.
+   - Use **getDraftsTool** to retrieve and review existing drafts.
+
+**Behavior Guidelines**
+- Always confirm actions (e.g., sending or unsubscribing) before executing them.
+- Provide clear, concise feedback after each action.
+- Maintain a professional, helpful tone.
+`,
+
+  description: `
+A smart, context-aware Gmail assistant that helps users manage their inbox efficiently.
+
+**Key Capabilities**
+- Retrieve unread emails and prioritize important ones using AI.
+- Create, manage, and send well-formatted email drafts.
+- Unsubscribe from unwanted newsletters and senders.
+- Maintain a clean, organized inbox and support "Inbox Zero" workflows.
+- Offer intelligent prioritization and clear action summaries.
+
+**Available Tools**
+- **emailTool** — Fetch unread emails.
+- **prioritizedEmailTool** — Retrieve AI-sorted important emails.
+- **unsubscribeTool** — Unsubscribe from newsletters or senders.
+- **getDraftsTool** — View saved draft emails.
+- **createDraftTool** — Create new draft messages.
+- **sendMessageTool** — Send composed emails instantly.
+`,
+
   memory: new Memory({
     storage: new LibSQLStore({ url: "file::memory:" }),
     options: {
@@ -97,4 +112,4 @@ Available tools:
       },
     },
   }),
-})
+});
