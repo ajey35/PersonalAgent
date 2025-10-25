@@ -20,7 +20,7 @@ export const AgentState = z.object({
 });
 
 const ollama = createOllama({
-  baseURL: process.env.NOS_OLLAMA_API_URL || process.env.OLLAMA_API_URL,
+  baseURL: process.env.NOS_OLLAMA_API_URL || process.env.OLLAMA_API_URL || "http://127.0.0.1:11434/api",
 })
 
 export const weatherAgent = new Agent({

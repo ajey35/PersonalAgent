@@ -12,18 +12,31 @@ const serviceAdapter = new ExperimentalEmptyAdapter();
 
 // 2. Build a Next.js API route that handles the CopilotKit runtime requests.
 export const POST = async (req: NextRequest) => {
+  try {
+    // 3. Create the CopilotRuntime instance and utilize the Mastra AG-UI
+    //    integration to get the remote agents. Cache this for performance.
+    const runtime = new CopilotRuntime({
+      agents: MastraAgent.getLocalAgents({ mastra }),
+    });
 
-  // 3. Create the CopilotRuntime instance and utilize the Mastra AG-UI
-  //    integration to get the remote agents. Cache this for performance.
-  const runtime = new CopilotRuntime({
-    agents: MastraAgent.getLocalAgents({ mastra }),
-  });
-
-  const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
-    runtime,
-    serviceAdapter,
-    endpoint: "/api/copilotkit",
-  });
+    const { handleRequest } = copilotRuntimeNextJSAppRouterEndpoint({
+      runtime,
+      serviceAdapter,
+      endpoint: "/api/copilotkit",
+    });
  
-  return handleRequest(req);
+    return handleRequest(req);
+  } catch (error) {
+    console.error("Error in CopilotKit API route:", error);
+    return new Response(
+      JSON.stringify({ 
+        error: "Internal server error", 
+        message: "Failed to process request. Please check your environment configuration." 
+      }),
+      { 
+        status: 500, 
+        headers: { "Content-Type": "application/json" } 
+      }
+    );
+  }
 };

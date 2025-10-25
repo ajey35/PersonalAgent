@@ -6,6 +6,11 @@ import { server } from "./mcp";
 
 const LOG_LEVEL = process.env.LOG_LEVEL as LogLevel || "info";
 
+// Disable Mastra telemetry to avoid warnings
+if (typeof globalThis !== 'undefined') {
+  globalThis.___MASTRA_TELEMETRY___ = true;
+}
+
 export const mastra = new Mastra({
   agents: {
     weatherAgent,

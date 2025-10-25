@@ -17,14 +17,6 @@ import {
   Sun, 
   Menu,
   X,
-  Inbox,
-  Archive,
-  Trash2,
-  Star,
-  Clock,
-  User,
-  Settings,
-  Bell,
   Plus
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -84,8 +76,8 @@ export default function CopilotKitPage() {
     >
       <GmailInterface themeColor={themeColor} isDarkMode={isDarkMode} setIsDarkMode={setIsDarkMode} />
       <CopilotSidebar
-        clickOutsideToClose={false}
-        defaultOpen={true}
+        clickOutsideToClose={true}
+        defaultOpen={false}
         labels={{
           title: "Gmail Assistant",
           initial: "👋 Hi! I'm your Gmail assistant. I can help you with:\n\n- **Email Management**: Check unread emails, sort by priority\n- **Draft Management**: View, create, and send drafts\n- **Unsubscribe**: Easily unsubscribe from newsletters\n- **Compose**: Create and send new emails\n\nTry saying:\n- \"Show me my important emails\"\n- \"Create a new draft\"\n- \"Unsubscribe from newsletter@example.com\"\n- \"Send an email to...\""
@@ -515,56 +507,8 @@ function GmailInterface({ themeColor, isDarkMode, setIsDarkMode }: {
   );
 }
 
-function TabButton({ 
-  children, 
-  active, 
-  onClick,
-  themeColor,
-  isDarkMode,
-  icon,
-  label,
-  count
-}: { 
-  children?: React.ReactNode;
-  active: boolean;
-  onClick: () => void;
-  themeColor: string;
-  isDarkMode: boolean;
-  icon?: string;
-  label?: string;
-  count?: string;
-}) {
-  return (
-    <button
-      onClick={onClick}
-      className={`w-full flex items-center justify-between px-4 py-4 rounded-2xl transition-all duration-300 group hover:scale-105 ${
-        active 
-          ? 'text-white shadow-xl' 
-          : `text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800`
-      }`}
-      style={{ 
-        backgroundColor: active ? themeColor : undefined,
-        transform: active ? 'translateX(8px) scale(1.02)' : 'translateX(0) scale(1)'
-      }}
-    >
-      <div className="flex items-center space-x-4">
-        {icon && <span className="text-xl group-hover:scale-110 transition-transform duration-300">{icon}</span>}
-        <span className="font-semibold text-base">{label || children}</span>
-      </div>
-      {count && (
-        <div className={`px-3 py-1 rounded-full text-xs font-bold transition-all duration-300 ${
-          active 
-            ? 'bg-white/20 text-white' 
-            : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
-        }`}>
-          {count}
-        </div>
-      )}
-    </button>
-  );
-}
 
-function InboxView({ themeColor, isDarkMode }: { themeColor: string; isDarkMode: boolean }) {
+function InboxView({ themeColor }: { themeColor: string; isDarkMode: boolean }) {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -644,7 +588,7 @@ function InboxView({ themeColor, isDarkMode }: { themeColor: string; isDarkMode:
   );
 }
 
-function DraftsView({ themeColor, isDarkMode }: { themeColor: string; isDarkMode: boolean }) {
+function DraftsView({ themeColor }: { themeColor: string; isDarkMode: boolean }) {
   return (
     <motion.div 
       initial={{ opacity: 0, y: 20 }}
@@ -724,7 +668,7 @@ function DraftsView({ themeColor, isDarkMode }: { themeColor: string; isDarkMode
   );
 }
 
-function ComposeView({ themeColor, isDarkMode }: { themeColor: string; isDarkMode: boolean }) {
+function ComposeView({ themeColor }: { themeColor: string; isDarkMode: boolean }) {
   const [to, setTo] = useState('');
   const [subject, setSubject] = useState('');
   const [body, setBody] = useState('');
