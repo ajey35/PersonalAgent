@@ -3,7 +3,7 @@ import { generateAuthUrl, getRefreshToken } from "./gmail_utils";
 
 async function main() {
   const url = generateAuthUrl();
-  console.log("\nVisit the above URL and authorize the app.");
+  console.log("\nVisit the above URL and authorize the app.->",url);
 
   const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
   const code = await new Promise<string>(resolve => rl.question("\nEnter the code here: ", resolve));

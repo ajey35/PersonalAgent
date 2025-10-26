@@ -1,9 +1,8 @@
 import "dotenv/config";
 // import { openai } from "@ai-sdk/openai";
-import { createOllama } from "ollama-ai-provider-v2";
+// import { createOllama } from "ollama-ai-provider-v2";
 import { Agent } from "@mastra/core/agent";
 import { 
-  weatherTool,
   emailTool,
   prioritizedEmailTool,
   unsubscribeTool,
@@ -14,37 +13,48 @@ import {
 import { LibSQLStore } from "@mastra/libsql";
 import { z } from "zod";
 import { Memory } from "@mastra/memory";
+import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
 export const AgentState = z.object({
   proverbs: z.array(z.string()).default([]),
 });
 
-const ollama = createOllama({
-  baseURL: process.env.NOS_OLLAMA_API_URL || process.env.OLLAMA_API_URL || "http://127.0.0.1:11434/api",
-})
+// const ollama = createOllama({
+//   baseURL: process.env.NOS_OLLAMA_API_URL || process.env.OLLAMA_API_URL || "http://127.0.0.1:11434/api",
+// })
 
-export const weatherAgent = new Agent({
-  name: "Weather Agent",
-  tools: { weatherTool },
-  // model: openai("gpt-4o"), // uncomment this line to use openai
-  model: ollama(process.env.NOS_MODEL_NAME_AT_ENDPOINT || process.env.MODEL_NAME_AT_ENDPOINT || "qwen3:8b"), // comment this line to use openai
-  instructions: "You are a helpful assistant.",
-  description: "An agent that can get the weather for a given location.",
-  memory: new Memory({
-    storage: new LibSQLStore({ url: "file::memory:" }),
-    options: {
-      workingMemory: {
-        enabled: true,
-        schema: AgentState,
-      },
-    },
-  }),
-})
+/* ---------------- MODEL SETUP (Gemini Provider) ---------------- */
+const gemini = createGoogleGenerativeAI({
+  apiKey: process.env.GEMINI_API_KEY!,
+});
+
+
+
+// Choose the Gemini model you want; "gemini-2.5-flash" is fast and good
+const model = gemini("gemini-2.5-flash");
+
+
+// export const weatherAgent = new Agent({
+//   name: "Weather Agent",
+//   tools: { weatherTool },
+//   // model: openai("gpt-4o"), // uncomment this line to use openai
+//   model:model, // comment this line to use openai
+//   instructions: "You are a helpful assistant.",
+//   description: "An agent that can get the weather for a given location.",
+//   memory: new Memory({
+//     storage: new LibSQLStore({ url: "file::memory:" }),
+//     options: {
+//       workingMemory: {
+//         enabled: true,
+//         schema: AgentState,
+//       },
+//     },
+//   }),
+// })
 
 
 export const PersonalAgent = new Agent({
-  name: "Personal Email Assistant",
-
+  name: "Personal Agent",
   tools: { 
     emailTool,
     prioritizedEmailTool,
@@ -53,13 +63,7 @@ export const PersonalAgent = new Agent({
     createDraftTool,
     sendMessageTool
   },
-
-  model: ollama(
-    process.env.NOS_MODEL_NAME_AT_ENDPOINT || 
-    process.env.MODEL_NAME_AT_ENDPOINT || 
-    "qwen3:8b"
-  ),
-
+model,
   instructions: `
 You are an intelligent and reliable Gmail management assistant designed to help users efficiently organize, read, and send emails.
 
@@ -68,6 +72,7 @@ When handling requests:
 1. **Checking Unread Emails**
    - Use **emailTool** to fetch unread emails.
    - Use **prioritizedEmailTool** when the user wants to see the most important emails first.
+   - The tool will automatically display the results in the frontend.
 
 2. **Managing Newsletters and Subscriptions**
    - Use **unsubscribeTool** when the user wants to stop receiving emails from a specific sender.
@@ -77,11 +82,14 @@ When handling requests:
    - Use **createDraftTool** to prepare a draft email.
    - Use **sendMessageTool** to send emails immediately.
    - Use **getDraftsTool** to retrieve and review existing drafts.
+   - The tool will automatically display the results in the frontend.
 
 **Behavior Guidelines**
 - Always confirm actions (e.g., sending or unsubscribing) before executing them.
 - Provide clear, concise feedback after each action.
 - Maintain a professional, helpful tone.
+- Focus on using the available tools to fulfill user requests.
+- The tools will handle displaying data in the user interface automatically.
 `,
 
   description: `

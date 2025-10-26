@@ -1,5 +1,5 @@
 import { createTool } from '@mastra/core/tools';
-import { WeatherToolResultSchema } from '../types/types';
+// import { WeatherToolResultSchema } from '../types/types';
 import { 
   FetchEmailsInputSchema,
   FetchEmailsOutputSchema,
@@ -14,7 +14,6 @@ import {
   SendMessageOutputSchema,
   DraftListOutputSchema
 } from '../types/gmail';
-import { getWeather } from '../functions/weather_agent_funcs';
 import z from "zod"
 import { 
   getUnreadEmails, 
@@ -25,20 +24,6 @@ import {
 } from '../functions/personal_agent_funcs';
 import { unsubscribeFromSender } from '../functions/personal_agent_funcs';
 import { UnsubscribeInputSchema, UnsubscribeOutputSchema } from '../types/types';
-
-export const weatherTool = createTool({
-  id: 'get-weather',
-  description: 'Get current weather for a location',
-  inputSchema: z.object({
-    location: z.string().describe('City name'),
-  }),
-  outputSchema: WeatherToolResultSchema,
-  execute: async ({ context }) => {
-    return await getWeather(context.location);
-  },
-});
-
-
 
 export const emailTool = createTool({
   id: "fetchEmails",
@@ -83,6 +68,7 @@ export const getDraftsTool = createTool({
   }),
   outputSchema: DraftListOutputSchema,
   execute: async ({ context }) => {
+    console.log("entered inside the get draft tool")
     const drafts = await getDraftEmails(context.maxResults);
     return drafts;
   },

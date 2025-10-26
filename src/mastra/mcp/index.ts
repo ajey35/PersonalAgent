@@ -1,21 +1,18 @@
 import { MCPServer } from "@mastra/mcp"
 import { 
   emailTool, 
-  weatherTool,
   prioritizedEmailTool,
   unsubscribeTool,
   getDraftsTool,
   createDraftTool,
   sendMessageTool
 } from "../tools";
-import { PersonalAgent, weatherAgent } from "../agents";
+import { PersonalAgent } from "../agents";
 
 export const server = new MCPServer({
   name: "Gmail Management Server",
   version: "1.0.0",
   tools: { 
-    // Weather functionality
-    weatherTool,
     
     // Email management tools
     emailTool,
@@ -26,7 +23,6 @@ export const server = new MCPServer({
     sendMessageTool
   },
   agents: { 
-    weatherAgent,
     PersonalAgent 
   },
   // workflows: {
